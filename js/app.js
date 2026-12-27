@@ -3,36 +3,36 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=8';
-import { icon } from './ui/icons.js?v=8';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=9';
+import { icon } from './ui/icons.js?v=9';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
   formatJapaneseMonth,
   formatJapaneseDayHeader,
-} from './dateUtils.js?v=8';
-import { expandRecurringEvents } from './recurrence.js?v=8';
-import * as storage from './storage.js?v=8';
+} from './dateUtils.js?v=9';
+import { expandRecurringEvents } from './recurrence.js?v=9';
+import * as storage from './storage.js?v=9';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=8';
+} from './providers/demoSeedData.js?v=9';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=8';
+} from './providers/localDemoProvider.js?v=9';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=8';
-import { renderMonthView } from './ui/monthView.js?v=8';
-import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=8';
-import { renderFamilyView } from './ui/familyView.js?v=8';
-import { openEventSheet } from './ui/eventSheet.js?v=8';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=8';
+} from './providers/googleCalendarProvider.js?v=9';
+import { renderMonthView } from './ui/monthView.js?v=9';
+import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=9';
+import { renderFamilyView } from './ui/familyView.js?v=9';
+import { openEventSheet } from './ui/eventSheet.js?v=9';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=9';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -214,7 +214,7 @@ function applyTheme(theme) {
   state.theme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = state.theme;
   if (dom.metaThemeColor) {
-    dom.metaThemeColor.setAttribute('content', state.theme === 'dark' ? '#121417' : '#F8FAFC');
+    dom.metaThemeColor.setAttribute('content', state.theme === 'dark' ? '#1A1D23' : '#FFFFFF');
   }
 }
 

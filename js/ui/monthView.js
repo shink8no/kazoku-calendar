@@ -3,8 +3,8 @@ import {
   clear,
   renderSafeTextWithLinks,
   resolveThemedStyle,
-} from './dom.js?v=8';
-import { icon } from './icons.js?v=8';
+} from './dom.js?v=9';
+import { icon } from './icons.js?v=9';
 import {
   getMonthGrid,
   getDayOfWeek,
@@ -12,10 +12,10 @@ import {
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=8';
-import { getHolidayName } from '../holidays.js?v=8';
-import { detectConflicts } from '../conflicts.js?v=8';
-import { formatRruleLabel } from '../recurrence.js?v=8';
+} from '../dateUtils.js?v=9';
+import { getHolidayName } from '../holidays.js?v=9';
+import { detectConflicts } from '../conflicts.js?v=9';
+import { formatRruleLabel } from '../recurrence.js?v=9';
 
 const WEEKDAYS_SUN = ['日', '月', '火', '水', '木', '金', '土'];
 const WEEKDAYS_MON = ['月', '火', '水', '木', '金', '土', '日'];
@@ -166,21 +166,12 @@ export function renderMonthView(container, ctx) {
     style: { '--month-rows': String(rowCount) },
   });
 
-  // Smooth, iOS Safari-safe horizontal month swipe gesture on .month-grid-wrap / .month-grid
+  // iOS Safari / Standalone PWA safe passive swipe gesture (no passive:false touchmove preventDefault)
   let touchStartX = 0;
   let touchStartY = 0;
-  let touchIntent = null; // null | 'horizontal' | 'vertical'
+  let touchStartTime = 0;
   let swipeAborted = false;
   let suppressClickUntil = 0;
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const resetDragPreview = () => {
-    grid.style.transform = '';
-    grid.classList.remove('is-dragging');
-  };
 
   gridWrap.addEventListener(
     'touchstart',
@@ -188,63 +179,20 @@ export function renderMonthView(container, ctx) {
       if (e.touches.length === 1) {
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
-        touchIntent = null;
+        touchStartTime = Date.now();
         swipeAborted = false;
         suppressClickUntil = 0;
       } else {
         swipeAborted = true;
-        touchIntent = null;
-        resetDragPreview();
       }
     },
     { passive: true }
   );
 
   gridWrap.addEventListener(
-    'touchmove',
-    (e) => {
-      if (swipeAborted) return;
-      if (e.touches.length !== 1) {
-        swipeAborted = true;
-        touchIntent = null;
-        resetDragPreview();
-        return;
-      }
-      const dx = e.touches[0].clientX - touchStartX;
-      const dy = e.touches[0].clientY - touchStartY;
-      const absX = Math.abs(dx);
-      const absY = Math.abs(dy);
-
-      if (!touchIntent) {
-        if (absX < 10 && absY < 10) return;
-        if (absX > absY * 1.15) {
-          touchIntent = 'horizontal';
-        } else {
-          touchIntent = 'vertical';
-          swipeAborted = true;
-          return;
-        }
-      }
-
-      if (touchIntent === 'horizontal') {
-        // Lock horizontal swipe so iOS Safari does not hijack back/forward or vertical bounce
-        if (e.cancelable) e.preventDefault();
-        if (!prefersReducedMotion) {
-          const damped = Math.max(-44, Math.min(44, dx * 0.32));
-          grid.classList.add('is-dragging');
-          grid.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
-        }
-      }
-    },
-    { passive: false }
-  );
-
-  gridWrap.addEventListener(
     'touchcancel',
     () => {
       swipeAborted = true;
-      touchIntent = null;
-      resetDragPreview();
     },
     { passive: true }
   );
@@ -252,22 +200,19 @@ export function renderMonthView(container, ctx) {
   gridWrap.addEventListener(
     'touchend',
     (e) => {
-      const wasHorizontal = touchIntent === 'horizontal';
-      touchIntent = null;
-      resetDragPreview();
-
       if (swipeAborted || e.changedTouches.length !== 1) return;
+      const elapsed = Date.now() - touchStartTime;
+      if (elapsed > 800) return;
+
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       const absX = Math.abs(dx);
       const absY = Math.abs(dy);
 
-      if (absX >= 40 && absX > absY * 1.25) {
+      if (absX >= 42 && absX > absY * 1.25) {
         suppressClickUntil = Date.now() + 350;
         if (dx < 0) onNextMonth();
         else onPrevMonth();
-      } else if (wasHorizontal && absX >= 10) {
-        suppressClickUntil = Date.now() + 350;
       }
     },
     { passive: true }

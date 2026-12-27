@@ -1,12 +1,12 @@
-import { el, clear, resolveThemedStyle } from './dom.js?v=8';
-import { icon } from './icons.js?v=8';
+import { el, clear, resolveThemedStyle } from './dom.js?v=9';
+import { icon } from './icons.js?v=9';
 import {
   getDayOfWeek,
   formatJapaneseDayHeader,
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=8';
+} from '../dateUtils.js?v=9';
 
 function formatFamilyTimeLabel(event, targetDateKey) {
   const { startKey, endKey } = getEventDateRange(event);
@@ -26,8 +26,8 @@ function formatFamilyTimeLabel(event, targetDateKey) {
   }
   return base;
 }
-import { getHolidayName } from '../holidays.js?v=8';
-import { detectConflicts } from '../conflicts.js?v=8';
+import { getHolidayName } from '../holidays.js?v=9';
+import { detectConflicts } from '../conflicts.js?v=9';
 
 function sortEvents(events) {
   return [...events].sort((a, b) => {
