@@ -239,6 +239,29 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+/* iOS 26+ Standalone PWA Liquid Glass top scroll-edge blur suppression */
+.ios-pwa-blur-fix {
+  display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    .ios-pwa-blur-fix {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      z-index: 2147483647;
+      pointer-events: none;
+      background-color: var(--surface);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
+}
+
 /* Razor-Slim Sticky Header (~68px total on mobile, zero bottom nav) */
 .app-header {
   position: relative;
