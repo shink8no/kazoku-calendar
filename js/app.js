@@ -3,41 +3,44 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=7';
-import { icon } from './ui/icons.js?v=7';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=8';
+import { icon } from './ui/icons.js?v=8';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
   formatJapaneseMonth,
   formatJapaneseDayHeader,
-} from './dateUtils.js?v=7';
-import { expandRecurringEvents } from './recurrence.js?v=7';
-import * as storage from './storage.js?v=7';
+} from './dateUtils.js?v=8';
+import { expandRecurringEvents } from './recurrence.js?v=8';
+import * as storage from './storage.js?v=8';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=7';
+} from './providers/demoSeedData.js?v=8';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=7';
+} from './providers/localDemoProvider.js?v=8';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=7';
-import { renderMonthView } from './ui/monthView.js?v=7';
-import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=7';
-import { renderFamilyView } from './ui/familyView.js?v=7';
-import { openEventSheet } from './ui/eventSheet.js?v=7';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=7';
+} from './providers/googleCalendarProvider.js?v=8';
+import { renderMonthView } from './ui/monthView.js?v=8';
+import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=8';
+import { renderFamilyView } from './ui/familyView.js?v=8';
+import { openEventSheet } from './ui/eventSheet.js?v=8';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=8';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const CLIENT_ID_RE = /^[0-9]+-[a-z0-9_.-]+\.apps\.googleusercontent\.com$/i;
 const EXPECTED_MEMBER_IDS = ['memberA', 'memberB', 'memberC'];
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '251051018523-1fic7n4aujsvm53sn1mfg1k9gm0bm745.apps.googleusercontent.com';
+const PRODUCTION_ORIGIN = 'https://shink8no.github.io';
 
 let gisLoadPromise = null;
 function ensureGisScriptLoaded() {
@@ -1389,8 +1392,16 @@ async function init() {
   }
   googleProvider.setMembers(state.members);
 
-  if (savedMode === 'google' || savedMode === 'demo') state.mode = savedMode;
-  if (typeof savedClientId === 'string') state.google.clientId = savedClientId;
+  if (savedMode === 'google' || savedMode === 'demo') {
+    state.mode = savedMode;
+  } else if (globalThis.location?.origin === PRODUCTION_ORIGIN) {
+    state.mode = 'google';
+  }
+  if (typeof savedClientId === 'string' && savedClientId.trim()) {
+    state.google.clientId = savedClientId.trim();
+  } else {
+    state.google.clientId = DEFAULT_GOOGLE_CLIENT_ID;
+  }
   if (typeof savedCalId === 'string' && savedCalId) {
     state.google.calendarId = savedCalId;
     googleProvider.setCalendarId(savedCalId);
@@ -1399,6 +1410,18 @@ async function init() {
   if (Array.isArray(savedExtraCals)) {
     googleProvider.setExtraCalendars(savedExtraCals);
     state.google.extraCalendars = googleProvider.getExtraCalendars();
+  }
+
+  if (state.mode === 'google' && state.google.clientId) {
+    ensureGisScriptLoaded()
+      .then(() => {
+        try {
+          googleProvider.initGis(state.google.clientId);
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => {});
   }
 
   await loadEventsFromStorage();

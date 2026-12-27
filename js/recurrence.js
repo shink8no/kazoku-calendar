@@ -16,7 +16,7 @@ import {
   getEventDateRange,
   parseDateKey,
   toRfc3339Jst,
-} from './dateUtils.js?v=7';
+} from './dateUtils.js?v=8';
 
 const MAX_INSTANCES_PER_EVENT = 200;
 const MAX_STEP_ITERATIONS = 2000;

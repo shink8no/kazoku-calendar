@@ -10,9 +10,9 @@
  *   calendar-switch isolation, recurring exception tombstones, and sign-out privacy wipe.
  */
 
-import * as defaultStorage from '../storage.js?v=7';
-import { addDays, formatDateKey } from '../dateUtils.js?v=7';
-import { CATEGORIES, DEFAULT_MEMBERS } from './demoSeedData.js?v=7';
+import * as defaultStorage from '../storage.js?v=8';
+import { addDays, formatDateKey } from '../dateUtils.js?v=8';
+import { CATEGORIES, DEFAULT_MEMBERS } from './demoSeedData.js?v=8';
 
 export const GOOGLE_CALENDAR_API_BASE = 'https://www.googleapis.com/calendar/v3';
 export const GOOGLE_OAUTH_SCOPES =

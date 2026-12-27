@@ -4,8 +4,8 @@
  * Supports serialized CRUD, undo stack, demo data reset, and strictly validated JSON export/import.
  */
 
-import * as defaultStorage from '../storage.js?v=7';
-import { createDemoSeedEvents, CATEGORIES } from './demoSeedData.js?v=7';
+import * as defaultStorage from '../storage.js?v=8';
+import { createDemoSeedEvents, CATEGORIES } from './demoSeedData.js?v=8';
 import {
   extractJstDateKey,
   extractJstTime,
@@ -13,8 +13,8 @@ import {
   getTodayJstKey,
   parseDateKey,
   toRfc3339Jst,
-} from '../dateUtils.js?v=7';
-import { parseRrule } from '../recurrence.js?v=7';
+} from '../dateUtils.js?v=8';
+import { parseRrule } from '../recurrence.js?v=8';
 
 const VALID_MEMBER_IDS = new Set(['memberA', 'memberB', 'memberC']);
 const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.id));
