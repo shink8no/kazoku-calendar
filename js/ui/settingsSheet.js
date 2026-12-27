@@ -4,8 +4,8 @@ import {
   resolveThemedStyle,
   sliceCodePoints,
   activateDialogFocusTrap,
-} from './dom.js?v=9';
-import { icon } from './icons.js?v=9';
+} from './dom.js?v=10';
+import { icon } from './icons.js?v=10';
 
 // 5 distinct member color presets (deliberately excluding Everyone's Plum #5B4A8A so members stay distinguishable)
 const COLOR_PRESETS = [
