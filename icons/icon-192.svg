@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="かぞくカレンダー">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="url(#bg)"/>
+  <rect x="28" y="38" width="136" height="122" rx="20" fill="#F8FAFC"/>
+  <path d="M28 58a20 20 0 0 1 20-20h96a20 20 0 0 1 20 20v18H28V58z" fill="url(#bar)"/>
+  <rect x="56" y="24" width="12" height="24" rx="6" fill="#E2E8F0"/>
+  <rect x="124" y="24" width="12" height="24" rx="6" fill="#E2E8F0"/>
+  <rect x="44" y="92" width="32" height="14" rx="4" fill="#0284C7"/>
+  <rect x="82" y="92" width="32" height="14" rx="4" fill="#CBD5E1"/>
+  <rect x="120" y="92" width="28" height="14" rx="4" fill="#CBD5E1"/>
+  <rect x="44" y="114" width="46" height="14" rx="4" fill="#E11D48"/>
+  <rect x="96" y="114" width="52" height="14" rx="4" fill="#16A34A"/>
+  <rect x="44" y="136" width="104" height="10" rx="5" fill="#E2E8F0"/>
+</svg>

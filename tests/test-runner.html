@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'self';">
+  <link rel="icon" type="image/svg+xml" href="../icons/icon-192.svg">
+  <title>かぞくカレンダー Core Unit Tests</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: #FDFBF7;
+      color: #231F20;
+      max-width: 760px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 8px; }
+    .summary {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border: 1px solid #EAE4DA;
+      background: #FFFFFF;
+    }
+    .summary.pass { border-color: #157357; background: #E8F5F0; color: #0F5E46; }
+    .summary.fail { border-color: #B83232; background: #FDECEC; color: #8A1F1F; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    li {
+      background: #FFFFFF;
+      border: 1px solid #EAE4DA;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+    }
+    li.pass { border-left: 4px solid #157357; }
+    li.fail { border-left: 4px solid #B83232; }
+    .err { color: #B83232; font-family: ui-monospace, monospace; font-size: 0.85rem; margin-top: 6px; white-space: pre-wrap; }
+    .meta { color: #5C5652; font-size: 0.8rem; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <h1>かぞくカレンダー — Core Unit Tests</h1>
+  <div id="summary" class="summary">テスト実行中...</div>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import { runAllTests } from './unit-tests.js';
+
+    const summaryEl = document.getElementById('summary');
+    const listEl = document.getElementById('results');
+
+    const report = await runAllTests();
+    window.__TEST_RESULTS__ = report;
+
+    summaryEl.textContent = `合計 ${report.total} 件: 成功 ${report.passed} 件 / 失敗 ${report.failed} 件`;
+    summaryEl.classList.add(report.failed === 0 ? 'pass' : 'fail');
+
+    for (const r of report.results) {
+      const li = document.createElement('li');
+      li.className = r.pass ? 'pass' : 'fail';
+
+      const title = document.createElement('span');
+      title.textContent = `${r.pass ? 'PASS' : 'FAIL'} — ${r.name}`;
+      li.appendChild(title);
+
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = `(${r.durationMs}ms)`;
+      li.appendChild(meta);
+
+      if (!r.pass && r.error) {
+        const errDiv = document.createElement('div');
+        errDiv.className = 'err';
+        errDiv.textContent = r.error;
+        li.appendChild(errDiv);
+      }
+      listEl.appendChild(li);
+    }
+  </script>
+</body>
+</html>
