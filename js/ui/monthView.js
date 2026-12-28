@@ -3,8 +3,8 @@ import {
   clear,
   renderSafeTextWithLinks,
   resolveThemedStyle,
-} from './dom.js?v=16';
-import { icon } from './icons.js?v=16';
+} from './dom.js?v=17';
+import { icon } from './icons.js?v=17';
 import {
   getMonthGrid,
   getDayOfWeek,
@@ -12,10 +12,10 @@ import {
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=16';
-import { getHolidayName } from '../holidays.js?v=16';
-import { detectConflicts } from '../conflicts.js?v=16';
-import { formatRruleLabel } from '../recurrence.js?v=16';
+} from '../dateUtils.js?v=17';
+import { getHolidayName } from '../holidays.js?v=17';
+import { detectConflicts } from '../conflicts.js?v=17';
+import { formatRruleLabel } from '../recurrence.js?v=17';
 
 const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -305,7 +305,7 @@ export function renderMonthView(container, ctx) {
       {
         type: 'button',
         className: cellClasses.join(' '),
-        'aria-label': `${formatJapaneseDayHeader(dateKey)}${holidayName ? ' ' + holidayName : ''} 予定${dayEvents.length}件${eventAriaSummary}`,
+        'aria-label': `${formatShortEnDayHeader(dateKey)}${holidayName ? ' ' + holidayName : ''} 予定${dayEvents.length}件${eventAriaSummary}`,
         'aria-pressed': isSelected ? 'true' : 'false',
         onClick: (e) => {
           if (Date.now() < suppressClickUntil) {
