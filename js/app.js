@@ -3,36 +3,36 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=13';
-import { icon } from './ui/icons.js?v=13';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=14';
+import { icon } from './ui/icons.js?v=14';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
   formatJapaneseMonth,
   formatJapaneseDayHeader,
-} from './dateUtils.js?v=13';
-import { expandRecurringEvents } from './recurrence.js?v=13';
-import * as storage from './storage.js?v=13';
+} from './dateUtils.js?v=14';
+import { expandRecurringEvents } from './recurrence.js?v=14';
+import * as storage from './storage.js?v=14';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=13';
+} from './providers/demoSeedData.js?v=14';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=13';
+} from './providers/localDemoProvider.js?v=14';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=13';
-import { renderMonthView } from './ui/monthView.js?v=13';
-import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=13';
-import { renderFamilyView } from './ui/familyView.js?v=13';
-import { openEventSheet } from './ui/eventSheet.js?v=13';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=13';
+} from './providers/googleCalendarProvider.js?v=14';
+import { renderMonthView } from './ui/monthView.js?v=14';
+import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=14';
+import { renderFamilyView } from './ui/familyView.js?v=14';
+import { openEventSheet } from './ui/eventSheet.js?v=14';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=14';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -722,7 +722,29 @@ async function queueOfflineSave(sanitized, existing) {
   }
 }
 
+/**
+ * Synchronously initiate Google OAuth token acquisition inside a user gesture
+ * (Save / Update / Delete tap) when in Google mode and not currently connected.
+ * Returns a Promise that resolves on sign-in, or null if not applicable.
+ */
+function tryAutoConnectSyncOnGesture() {
+  if (state.mode !== 'google' || !state.isOnline) return null;
+  syncGoogleAuthFromProvider();
+  if (state.google.authState === 'connected') return null;
+  const cid = (state.google.clientId || '').trim();
+  if (!cid || !CLIENT_ID_RE.test(cid) || !globalThis.google?.accounts?.oauth2) return null;
+  try {
+    googleProvider.initGis(cid);
+    return googleProvider.signIn({ prompt: '' });
+  } catch {
+    return null;
+  }
+}
+
 async function handleSaveEvent(payload, existing) {
+  // Trigger GIS synchronously inside the Save/Update click gesture (required on iOS Safari)
+  const autoSignInPromise = tryAutoConnectSyncOnGesture();
+
   return runSerialized(async () => {
     // Validate & sanitize across both Demo and Google/Offline paths
     const sanitized = validateAndSanitizeEvent(payload, { preserveId: false });
@@ -750,6 +772,15 @@ async function handleSaveEvent(payload, existing) {
       return;
     }
 
+    // If auto-reconnect was initiated on tap, await it (fall back to offline queue on cancel/error)
+    if (autoSignInPromise) {
+      try {
+        await autoSignInPromise;
+      } catch {
+        // User dismissed popup or network error -> fall through cleanly to offline outbox
+      }
+    }
+
     // Google Calendar Mode
     syncGoogleAuthFromProvider();
     if (state.isOnline && state.google.authState === 'connected') {
@@ -760,6 +791,10 @@ async function handleSaveEvent(payload, existing) {
         } else {
           await googleProvider.createEvent(sanitized);
           showToast('Googleカレンダーに追加しました');
+        }
+        // Also flush any earlier offline-queued changes opportunistically
+        if (autoSignInPromise) {
+          await googleProvider.flushOutbox().catch(() => {});
         }
         await loadEventsFromStorage();
         renderAll();
@@ -802,6 +837,8 @@ async function handleSaveEvent(payload, existing) {
 }
 
 async function handleDeleteEvent(existing) {
+  const autoSignInPromise = tryAutoConnectSyncOnGesture();
+
   return runSerialized(async () => {
     if (state.mode === 'demo') {
       await demoProvider.deleteEvent(existing.id);
@@ -809,6 +846,14 @@ async function handleDeleteEvent(existing) {
       renderAll();
       showToast('予定を削除しました', { undoHandler: handleUndo });
       return;
+    }
+
+    if (autoSignInPromise) {
+      try {
+        await autoSignInPromise;
+      } catch {
+        // Fall through to offline delete queue
+      }
     }
 
     syncGoogleAuthFromProvider();
