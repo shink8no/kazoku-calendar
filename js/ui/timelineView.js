@@ -1,5 +1,5 @@
-import { el, clear, resolveThemedStyle } from './dom.js?v=19';
-import { icon } from './icons.js?v=19';
+import { el, clear, resolveThemedStyle } from './dom.js?v=20';
+import { icon } from './icons.js?v=20';
 import {
   addDays,
   getDayOfWeek,
@@ -7,9 +7,9 @@ import {
   getEventDateRange,
   eventOccursOnDate,
   getTimedEventMinutesOnDate,
-} from '../dateUtils.js?v=19';
-import { getHolidayName } from '../holidays.js?v=19';
-import { detectConflicts } from '../conflicts.js?v=19';
+} from '../dateUtils.js?v=20';
+import { getHolidayName } from '../holidays.js?v=20';
+import { detectConflicts } from '../conflicts.js?v=20';
 
 const WEEKDAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const HOUR_HEIGHT = 38; // matches --hour-height in styles.css

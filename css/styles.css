@@ -1096,6 +1096,31 @@ a:focus-visible {
   flex: 1;
 }
 
+.memo-preview-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  word-break: break-word;
+  max-height: 280px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.memo-preview-box[hidden] {
+  display: none;
+}
+
+.memo-textarea {
+  min-height: 120px;
+  max-height: 340px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
 /* Short mobile screens (e.g. iPhone SE 375x667) — preserve 5+ agenda rows at a glance */
 @media (max-height: 700px) and (max-width: 1023px) {
   .month-grid-wrap {

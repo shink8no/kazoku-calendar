@@ -1,10 +1,10 @@
 import {
   el,
   clear,
-  renderSafeTextWithLinks,
+  cleanHtmlDescriptionToPlainText,
   resolveThemedStyle,
-} from './dom.js?v=19';
-import { icon } from './icons.js?v=19';
+} from './dom.js?v=20';
+import { icon } from './icons.js?v=20';
 import {
   getMonthGrid,
   getDayOfWeek,
@@ -12,10 +12,10 @@ import {
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=19';
-import { getHolidayName } from '../holidays.js?v=19';
-import { detectConflicts } from '../conflicts.js?v=19';
-import { formatRruleLabel } from '../recurrence.js?v=19';
+} from '../dateUtils.js?v=20';
+import { getHolidayName } from '../holidays.js?v=20';
+import { detectConflicts } from '../conflicts.js?v=20';
+import { formatRruleLabel } from '../recurrence.js?v=20';
 
 const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -476,9 +476,12 @@ export function renderMonthView(container, ctx) {
         subParts.push(el('span', { className: 'agenda-sub-conflict' }, conflictSummary));
       }
       if (ev.description) {
-        const descSpan = el('span', { className: 'agenda-sub-desc' });
-        renderSafeTextWithLinks(descSpan, ev.description);
-        subParts.push(descSpan);
+        const oneLineDesc = cleanHtmlDescriptionToPlainText(ev.description)
+          .replace(/\s*\n+\s*/g, ' ')
+          .trim();
+        if (oneLineDesc) {
+          subParts.push(el('span', { className: 'agenda-sub-desc' }, oneLineDesc));
+        }
       }
 
       const row = el(

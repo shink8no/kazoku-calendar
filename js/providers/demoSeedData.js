@@ -2,7 +2,7 @@
  * Default 3-person Japanese family metadata, categories, and realistic demo seed events.
  */
 
-import { addDays, getTodayJstKey, toRfc3339Jst } from '../dateUtils.js?v=19';
+import { addDays, getTodayJstKey, toRfc3339Jst } from '../dateUtils.js?v=20';
 
 export const DEFAULT_MEMBERS = Object.freeze([
   {

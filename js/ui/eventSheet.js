@@ -4,8 +4,8 @@ import {
   resolveThemedStyle,
   activateDialogFocusTrap,
   renderSafeTextWithLinks,
-} from './dom.js?v=19';
-import { icon, categoryIcon } from './icons.js?v=19';
+} from './dom.js?v=20';
+import { icon, categoryIcon } from './icons.js?v=20';
 import {
   addDays,
   extractJstDateKey,
@@ -15,8 +15,8 @@ import {
   getDayOfWeek,
   formatJapaneseMonth,
   getTodayJstKey,
-} from '../dateUtils.js?v=19';
-import { getHolidayName, isHoliday } from '../holidays.js?v=19';
+} from '../dateUtils.js?v=20';
+import { getHolidayName, isHoliday } from '../holidays.js?v=20';
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 const WEEKDAYS_SUN = ['日', '月', '火', '水', '木', '金', '土'];
@@ -1146,19 +1146,51 @@ export function openEventSheet(sheetRoot, opts) {
             },
           })
         ),
-        el(
-          'label',
-          { className: 'form-field' },
-          el('span', { className: 'form-label' }, 'メモ（URLは自動で安全リンク化）'),
-          el('textarea', {
-            className: 'form-textarea',
+        (() => {
+          const memoPreview = el('div', { className: 'memo-preview-box' });
+          const updateMemoPreview = (val) => {
+            const trimmed = String(val || '').trim();
+            if (!trimmed) {
+              memoPreview.hidden = true;
+              clear(memoPreview);
+              return;
+            }
+            memoPreview.hidden = false;
+            renderSafeTextWithLinks(memoPreview, trimmed);
+          };
+
+          const autoSizeTextarea = (ta) => {
+            if (!ta) return;
+            ta.style.height = 'auto';
+            const nextH = Math.min(340, Math.max(120, ta.scrollHeight + 4));
+            ta.style.height = `${nextH}px`;
+          };
+
+          const memoTextarea = el('textarea', {
+            className: 'form-textarea memo-textarea',
             placeholder: '持ち物や送迎のメモなど',
             value: state.description,
+            onFocus: (e) => {
+              autoSizeTextarea(e.target);
+            },
             onInput: (e) => {
               state.description = e.target.value;
+              autoSizeTextarea(e.target);
+              updateMemoPreview(state.description);
             },
-          })
-        ),
+          });
+
+          updateMemoPreview(state.description);
+          requestAnimationFrame(() => autoSizeTextarea(memoTextarea));
+
+          return el(
+            'div',
+            { className: 'form-field' },
+            el('span', { className: 'form-label' }, 'メモ（タップで拡大・URLは自動でリンク化）'),
+            memoPreview,
+            memoTextarea
+          );
+        })(),
         el(
           'label',
           { className: 'form-field' },
