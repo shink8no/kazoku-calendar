@@ -1,5 +1,5 @@
-import { el, clear, resolveThemedStyle } from './dom.js?v=11';
-import { icon } from './icons.js?v=11';
+import { el, clear, resolveThemedStyle } from './dom.js?v=12';
+import { icon } from './icons.js?v=12';
 import {
   addDays,
   getDayOfWeek,
@@ -7,9 +7,9 @@ import {
   getEventDateRange,
   eventOccursOnDate,
   getTimedEventMinutesOnDate,
-} from '../dateUtils.js?v=11';
-import { getHolidayName } from '../holidays.js?v=11';
-import { detectConflicts } from '../conflicts.js?v=11';
+} from '../dateUtils.js?v=12';
+import { getHolidayName } from '../holidays.js?v=12';
+import { detectConflicts } from '../conflicts.js?v=12';
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 const HOUR_HEIGHT = 54; // matches --hour-height in styles.css

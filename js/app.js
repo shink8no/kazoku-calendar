@@ -3,36 +3,36 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=11';
-import { icon } from './ui/icons.js?v=11';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=12';
+import { icon } from './ui/icons.js?v=12';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
   formatJapaneseMonth,
   formatJapaneseDayHeader,
-} from './dateUtils.js?v=11';
-import { expandRecurringEvents } from './recurrence.js?v=11';
-import * as storage from './storage.js?v=11';
+} from './dateUtils.js?v=12';
+import { expandRecurringEvents } from './recurrence.js?v=12';
+import * as storage from './storage.js?v=12';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=11';
+} from './providers/demoSeedData.js?v=12';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=11';
+} from './providers/localDemoProvider.js?v=12';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=11';
-import { renderMonthView } from './ui/monthView.js?v=11';
-import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=11';
-import { renderFamilyView } from './ui/familyView.js?v=11';
-import { openEventSheet } from './ui/eventSheet.js?v=11';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=11';
+} from './providers/googleCalendarProvider.js?v=12';
+import { renderMonthView } from './ui/monthView.js?v=12';
+import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=12';
+import { renderFamilyView } from './ui/familyView.js?v=12';
+import { openEventSheet } from './ui/eventSheet.js?v=12';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=12';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -1269,16 +1269,44 @@ function refreshClockAndToday() {
   }
 }
 
+function handleSyncOrConnectClick() {
+  if (state.mode === 'google') {
+    syncGoogleAuthFromProvider();
+    if (state.google.authState !== 'connected') {
+      if (!state.isOnline) {
+        showToast('オフラインのため接続できません');
+        return;
+      }
+      if (state.google.clientId) {
+        handleGoogleSignIn();
+        return;
+      }
+      openSettings();
+      return;
+    }
+  }
+  handleSync();
+}
+
 function bindEvents() {
   dom.btnPrev.addEventListener('click', () => navigatePeriod(-1));
   dom.btnNext.addEventListener('click', () => navigatePeriod(1));
   dom.btnToday.addEventListener('click', jumpToToday);
-  if (dom.btnSync) dom.btnSync.addEventListener('click', () => handleSync());
+  if (dom.btnSync) dom.btnSync.addEventListener('click', handleSyncOrConnectClick);
+  if (dom.headerModePill) {
+    dom.headerModePill.addEventListener('click', () => {
+      if (state.mode === 'google') {
+        handleSyncOrConnectClick();
+      } else {
+        openSettings();
+      }
+    });
+  }
   if (dom.btnAdd) dom.btnAdd.addEventListener('click', () => openCreateEvent());
   if (dom.btnSettings) dom.btnSettings.addEventListener('click', openSettings);
 
   dom.sidebarAddBtn.addEventListener('click', () => openCreateEvent());
-  dom.sidebarSyncBtn.addEventListener('click', () => handleSync());
+  dom.sidebarSyncBtn.addEventListener('click', handleSyncOrConnectClick);
   dom.sidebarSettingsBtn.addEventListener('click', openSettings);
 
   document.querySelectorAll('[data-view]').forEach((btn) => {

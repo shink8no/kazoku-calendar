@@ -215,6 +215,51 @@ export function clear(node) {
 const URL_REGEX = /(https?:\/\/[^\s<>"'`\u3000（）【】「」『』《》〈〉、。]+)/g;
 
 /**
+ * Clean harmless Google Calendar HTML markup (e.g. <b>, <br>, <p>, <a href="...">)
+ * into readable plain text purely via string transforms (zero DOM HTML parsing / zero XSS).
+ * @param {string} raw
+ * @returns {string}
+ */
+export function cleanHtmlDescriptionToPlainText(raw) {
+  if (!raw) return '';
+  let s = String(raw).replace(/\r\n?/g, '\n');
+
+  // Convert safe <a href="https?://...">label</a> into readable text + URL
+  s = s.replace(
+    /<a\b[^>]*\bhref\s*=\s*["'](https?:\/\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+    (_m, url, label) => {
+      const cleanLabel = String(label || '').replace(/<[^>]+>/g, '').trim();
+      if (!cleanLabel || cleanLabel === url) return url;
+      return `${cleanLabel} (${url})`;
+    }
+  );
+
+  // Convert block/line-break HTML tags to newlines
+  s = s.replace(/<br\s*\/?>/gi, '\n');
+  s = s.replace(/<\/(?:p|div|li|tr|h[1-6])>\s*<(?:p|div|li|tr|h[1-6])(?:\s[^>]*)?>/gi, '\n');
+  s = s.replace(/<\/(?:p|div|tr|h[1-6])>/gi, '\n');
+  s = s.replace(/<li(?:\s[^>]*)?>/gi, '・');
+  s = s.replace(/<\/li>/gi, '\n');
+
+  // Strip common formatting wrapper tags from Google Calendar descriptions
+  s = s.replace(
+    /<\/?(?:b|strong|i|em|u|s|p|div|span|ul|ol|font|small|big|sub|sup|html|body|a)(?:\s[^>]*)?>/gi,
+    ''
+  );
+
+  // Decode common HTML entities
+  s = s
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+
+  return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
  * Render untrusted text into container, converting ONLY valid http:/https: URLs
  * (without userinfo credentials and with trailing Japanese/ASCII punctuation stripped)
  * into safe external links with rel="noopener noreferrer" target="_blank".
@@ -224,7 +269,8 @@ const URL_REGEX = /(https?:\/\/[^\s<>"'`\u3000（）【】「」『』《》〈�
 export function renderSafeTextWithLinks(container, text) {
   clear(container);
   if (!text) return;
-  const str = String(text);
+  const str = cleanHtmlDescriptionToPlainText(text);
+  if (!str) return;
   const lines = str.split('\n');
 
   lines.forEach((line, lineIdx) => {
