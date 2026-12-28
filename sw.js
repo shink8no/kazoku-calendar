@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'kazoku-calendar-v17';
+const CACHE_VERSION = 'kazoku-calendar-v18';
 const NETWORK_TIMEOUT_MS = 3000;
 
 const APP_SHELL_ASSETS = [

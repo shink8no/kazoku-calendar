@@ -2,7 +2,7 @@
  * Browser-runnable ES module unit test suite for Family Shared Calendar core modules.
  */
 
-import { getHolidayName, isHoliday } from '../js/holidays.js?v=17';
+import { getHolidayName, isHoliday } from '../js/holidays.js?v=18';
 import {
   formatDateKey,
   parseDateKey,
@@ -14,10 +14,10 @@ import {
   getEventDateRange,
   eventOccursOnDate,
   toRfc3339Jst,
-} from '../js/dateUtils.js?v=17';
-import { expandRecurringEvents, formatRruleLabel, parseRrule } from '../js/recurrence.js?v=17';
-import { detectConflicts, getPickupEvents } from '../js/conflicts.js?v=17';
-import { LocalDemoProvider, validateAndSanitizeEvent } from '../js/providers/localDemoProvider.js?v=17';
+} from '../js/dateUtils.js?v=18';
+import { expandRecurringEvents, formatRruleLabel, parseRrule } from '../js/recurrence.js?v=18';
+import { detectConflicts, getPickupEvents } from '../js/conflicts.js?v=18';
+import { LocalDemoProvider, validateAndSanitizeEvent } from '../js/providers/localDemoProvider.js?v=18';
 import {
   GoogleCalendarProvider,
   ConflictError,
@@ -25,9 +25,10 @@ import {
   toGoogleEvent,
   fromGoogleEvent,
   parseMemberTagsFromText,
-} from '../js/providers/googleCalendarProvider.js?v=17';
-import * as realStorage from '../js/storage.js?v=17';
-import { el, renderSafeTextWithLinks, resolveThemedStyle } from '../js/ui/dom.js?v=17';
+  detectMembersByKeywords,
+} from '../js/providers/googleCalendarProvider.js?v=18';
+import * as realStorage from '../js/storage.js?v=18';
+import { el, renderSafeTextWithLinks, resolveThemedStyle } from '../js/ui/dom.js?v=18';
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'Assertion failed');
@@ -1207,6 +1208,120 @@ test('regression [ext-rec, primary-alias]: extra-calendar recurringEventId never
     .map((e) => e.instanceDate);
   assertEqual(primaryDates, ['2026-12-01', '2026-12-08', '2026-12-15']);
   assert(expanded.some((e) => e.readOnly && e.id === 'ext_0_shared_rec_1_20261208T010000Z'));
+});
+
+test('googleCalendarProvider: keyword auto-assignment, multi-member, manual protection & existing reclassify', async () => {
+  // 1. Case-insensitive keyword detection across summary & description
+  assertEqual(detectMembersByKeywords('真理の歯医者', ''), ['memberB']);
+  assertEqual(detectMembersByKeywords('ランチ', 'まりさんと待ち合わせ'), ['memberB']);
+  assertEqual(detectMembersByKeywords('マリ美容院', ''), ['memberB']);
+  assertEqual(detectMembersByKeywords('Dinner with MARI', ''), ['memberB']);
+
+  assertEqual(detectMembersByKeywords('壮介 スイミング', ''), ['memberC']);
+  assertEqual(detectMembersByKeywords('宗介 定期検診', ''), ['memberC']);
+  assertEqual(detectMembersByKeywords('そうすけお迎え', ''), ['memberC']);
+  assertEqual(detectMembersByKeywords('ソウスケ英語', ''), ['memberC']);
+  assertEqual(detectMembersByKeywords('Sosuke soccer', ''), ['memberC']);
+  assertEqual(detectMembersByKeywords('Pick up SOUSUKE', ''), ['memberC']);
+
+  assertEqual(detectMembersByKeywords('45 min with Erica (Shinsuke Kawano)', ''), ['memberA']);
+  assertEqual(detectMembersByKeywords('しんすけ通院', ''), ['memberA']);
+  assertEqual(detectMembersByKeywords('メモ', 'シンスケ担当'), ['memberA']);
+
+  // 2. Non-matching & English false-positive boundary check
+  assertEqual(detectMembersByKeywords('定例ミーティング', 'Marine hotel reservation'), null);
+
+  // 3. Multiple members matched -> assign all matched members
+  assertEqual(detectMembersByKeywords('真理と壮介の小児科', ''), ['memberB', 'memberC']);
+  assertEqual(detectMembersByKeywords('Shinsuke & Mari 打ち合わせ', 'そうすけ同伴'), [
+    'memberA',
+    'memberB',
+    'memberC',
+  ]);
+
+  // 4. fromGoogleEvent uses keywords when no explicit extendedProperties / bracket tag,
+  //    but respects explicit extendedProperties.shared.members when manually set
+  const autoEv = fromGoogleEvent({
+    id: 'kw-1',
+    summary: '壮介 ダンス発表会',
+    start: { date: '2026-12-28' },
+    end: { date: '2026-12-29' },
+  });
+  assertEqual(autoEv.memberIds, ['memberC']);
+
+  const manualProtectedEv = fromGoogleEvent({
+    id: 'kw-2',
+    summary: '壮介 ダンス発表会',
+    start: { date: '2026-12-28' },
+    end: { date: '2026-12-29' },
+    extendedProperties: { shared: { members: 'memberA' } },
+  });
+  assertEqual(manualProtectedEv.memberIds, ['memberA']);
+  assertEqual(manualProtectedEv.hasExplicitGoogleMembers, true);
+
+  // 5. Re-sync preserves local manualMembers flag even if server event lacks extendedProperties,
+  //    and reclassifyExistingEvents updates existing default-ALL synced events without touching manual ones
+  const memStore = new Map();
+  const metaStore = new Map();
+  const fakeStorage = {
+    getAllEvents: async () => Array.from(memStore.values()),
+    putEvent: async (e) => memStore.set(e.id, e),
+    putEvents: async (list) => list.forEach((e) => memStore.set(e.id, e)),
+    replaceAllEvents: async (list) => {
+      memStore.clear();
+      list.forEach((e) => memStore.set(e.id, e));
+    },
+    deleteEventRecord: async (id) => memStore.delete(id),
+    getOutbox: async () => [],
+    getMeta: async (k) => metaStore.get(k),
+    setMeta: async (k, v) => metaStore.set(k, v),
+  };
+
+  memStore.set('existing-1', {
+    id: 'existing-1',
+    title: '真理 病院',
+    description: '',
+    memberIds: ['memberA', 'memberB', 'memberC'],
+    syncStatus: 'synced',
+  });
+  memStore.set('existing-manual', {
+    id: 'existing-manual',
+    title: '壮介 英語',
+    description: '',
+    memberIds: ['memberA'],
+    manualMembers: true,
+    syncStatus: 'synced',
+  });
+
+  const provider = new GoogleCalendarProvider({
+    storageImpl: fakeStorage,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        items: [
+          {
+            id: 'existing-manual',
+            summary: '壮介 英語',
+            start: { date: '2026-12-28' },
+            end: { date: '2026-12-29' },
+          },
+        ],
+        nextSyncToken: 'tok-kw',
+      }),
+    }),
+  });
+  provider._setInMemoryTokenForTest('fake-token');
+
+  const reclass = await provider.reclassifyExistingEvents();
+  assertEqual(reclass.updatedCount, 1);
+  assertEqual(memStore.get('existing-1').memberIds, ['memberB']);
+  assertEqual(memStore.get('existing-manual').memberIds, ['memberA']);
+
+  // Full re-sync must still protect existing-manual's memberIds (memberA) over keyword match (memberC)
+  await provider.sync({});
+  assertEqual(memStore.get('existing-manual').memberIds, ['memberA']);
+  assertEqual(memStore.get('existing-manual').manualMembers, true);
 });
 
 // ============================================================================

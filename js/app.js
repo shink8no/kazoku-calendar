@@ -3,8 +3,8 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=17';
-import { icon } from './ui/icons.js?v=17';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=18';
+import { icon } from './ui/icons.js?v=18';
 import {
   getTodayJstKey,
   getMonthGrid,
@@ -12,32 +12,32 @@ import {
   formatShortEnMonth,
   formatShortEnDayHeader,
   formatShortEnRange,
-} from './dateUtils.js?v=17';
-import { expandRecurringEvents } from './recurrence.js?v=17';
-import * as storage from './storage.js?v=17';
+} from './dateUtils.js?v=18';
+import { expandRecurringEvents } from './recurrence.js?v=18';
+import * as storage from './storage.js?v=18';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=17';
+} from './providers/demoSeedData.js?v=18';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=17';
+} from './providers/localDemoProvider.js?v=18';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=17';
-import { renderMonthView } from './ui/monthView.js?v=17';
+} from './providers/googleCalendarProvider.js?v=18';
+import { renderMonthView } from './ui/monthView.js?v=18';
 import {
   renderTimelineView,
   getCurrentJstMinutes,
   HOUR_HEIGHT as TIMELINE_HOUR_HEIGHT,
-} from './ui/timelineView.js?v=17';
-import { renderFamilyView } from './ui/familyView.js?v=17';
-import { openEventSheet } from './ui/eventSheet.js?v=17';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=17';
+} from './ui/timelineView.js?v=18';
+import { renderFamilyView } from './ui/familyView.js?v=18';
+import { openEventSheet } from './ui/eventSheet.js?v=18';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=18';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -689,6 +689,7 @@ async function queueOfflineSave(sanitized, existing) {
       id: tempId,
       calendarId,
       etag: '',
+      manualMembers: true,
       syncStatus: 'pending_create',
       updatedAt: new Date().toISOString(),
     };
@@ -1478,6 +1479,18 @@ async function init() {
         }
       })
       .catch(() => {});
+  }
+
+  if (state.mode === 'google') {
+    const kwVer = await storage.getMeta('keywordAutoAssignVersion');
+    if (kwVer !== 1) {
+      try {
+        await googleProvider.reclassifyExistingEvents();
+        await storage.setMeta('keywordAutoAssignVersion', 1);
+      } catch {
+        // ignore migration error
+      }
+    }
   }
 
   await loadEventsFromStorage();

@@ -10,9 +10,9 @@
  *   calendar-switch isolation, recurring exception tombstones, and sign-out privacy wipe.
  */
 
-import * as defaultStorage from '../storage.js?v=17';
-import { addDays, formatDateKey } from '../dateUtils.js?v=17';
-import { CATEGORIES, DEFAULT_MEMBERS } from './demoSeedData.js?v=17';
+import * as defaultStorage from '../storage.js?v=18';
+import { addDays, formatDateKey } from '../dateUtils.js?v=18';
+import { CATEGORIES, DEFAULT_MEMBERS } from './demoSeedData.js?v=18';
 
 export const GOOGLE_CALENDAR_API_BASE = 'https://www.googleapis.com/calendar/v3';
 export const GOOGLE_OAUTH_SCOPES =
@@ -233,6 +233,70 @@ function resolvePureBracketMemberTokens(content, lookup) {
  * @param {Array<object>} [members=DEFAULT_MEMBERS]
  * @returns {{ memberIds: string[] | null, cleanTitle: string }}
  */
+export const MEMBER_KEYWORD_RULES = Object.freeze([
+  {
+    id: 'memberA', // shinsuke
+    jpKeywords: ['しんすけ', 'シンスケ'],
+    latinKeywords: ['shinsuke'],
+  },
+  {
+    id: 'memberB', // 真理
+    jpKeywords: ['真理', 'まり', 'マリ'],
+    latinKeywords: ['mari'],
+  },
+  {
+    id: 'memberC', // 壮介
+    jpKeywords: ['壮介', '宗介', 'そうすけ', 'ソウスケ'],
+    latinKeywords: ['sosuke', 'sousuke'],
+  },
+]);
+
+const COMPILED_MEMBER_KEYWORD_RULES = MEMBER_KEYWORD_RULES.map((rule) => ({
+  id: rule.id,
+  jpKeywords: rule.jpKeywords.map((kw) => kw.toLowerCase()),
+  latinRegexes: rule.latinKeywords.map(
+    (kw) => new RegExp(`(?:^|[^a-z])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z])`, 'i')
+  ),
+}));
+
+/**
+ * Case-insensitively detect family members from free text in summary & description.
+ * - Matches all specified Japanese & Latin keywords for 真理 (memberB), 壮介 (memberC), shinsuke (memberA).
+ * - Multiple matched members are all assigned (multi-member array).
+ * - Returns null when no keyword matches (caller falls back to default / ALL).
+ *
+ * @param {string} [summary='']
+ * @param {string} [description='']
+ * @returns {string[] | null}
+ */
+export function detectMembersByKeywords(summary = '', description = '') {
+  const combined = `${summary || ''}\n${description || ''}`;
+  if (!combined.trim()) return null;
+  const lower = combined.toLowerCase();
+
+  const matched = new Set();
+  for (const rule of COMPILED_MEMBER_KEYWORD_RULES) {
+    let hit = false;
+    for (const kw of rule.jpKeywords) {
+      if (lower.includes(kw)) {
+        hit = true;
+        break;
+      }
+    }
+    if (!hit) {
+      for (const re of rule.latinRegexes) {
+        if (re.test(combined)) {
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (hit) matched.add(rule.id);
+  }
+
+  return matched.size > 0 ? ALL_MEMBERS.filter((id) => matched.has(id)) : null;
+}
+
 export function parseMemberTagsFromText(summary = '', description = '', members = DEFAULT_MEMBERS) {
   const rawSummary = typeof summary === 'string' ? summary : String(summary || '');
   const rawDescription = typeof description === 'string' ? description : String(description || '');
@@ -382,8 +446,10 @@ export function fromGoogleEvent(gEvent, options = {}) {
       ? options.members
       : DEFAULT_MEMBERS;
 
-  let memberIds =
+  const explicitMembers =
     parseExplicitMembersProp(shared.members) || parseExplicitMembersProp(priv.members);
+  const hasExplicitGoogleMembers = Boolean(explicitMembers);
+  let memberIds = explicitMembers;
   let title = rawSummary || '(無題)';
 
   if (!memberIds) {
@@ -391,16 +457,21 @@ export function fromGoogleEvent(gEvent, options = {}) {
     if (parsedTags.memberIds) {
       memberIds = parsedTags.memberIds;
       title = parsedTags.cleanTitle || rawSummary || '(無題)';
-    } else if (Array.isArray(options?.defaultMemberIds) && options.defaultMemberIds.length > 0) {
-      const validDefaults = new Set(
-        options.defaultMemberIds.filter((id) => VALID_MEMBER_SET.has(id))
-      );
-      memberIds =
-        validDefaults.size > 0
-          ? ALL_MEMBERS.filter((id) => validDefaults.has(id))
-          : [...ALL_MEMBERS];
     } else {
-      memberIds = [...ALL_MEMBERS];
+      const keywordMembers = detectMembersByKeywords(rawSummary, rawDescription);
+      if (keywordMembers) {
+        memberIds = keywordMembers;
+      } else if (Array.isArray(options?.defaultMemberIds) && options.defaultMemberIds.length > 0) {
+        const validDefaults = new Set(
+          options.defaultMemberIds.filter((id) => VALID_MEMBER_SET.has(id))
+        );
+        memberIds =
+          validDefaults.size > 0
+            ? ALL_MEMBERS.filter((id) => validDefaults.has(id))
+            : [...ALL_MEMBERS];
+      } else {
+        memberIds = [...ALL_MEMBERS];
+      }
     }
   }
 
@@ -411,6 +482,7 @@ export function fromGoogleEvent(gEvent, options = {}) {
     end,
     allDay: isAllDay,
     memberIds,
+    ...(hasExplicitGoogleMembers ? { hasExplicitGoogleMembers: true } : {}),
     category: VALID_CATEGORY_SET.has(shared.category) ? shared.category : 'other',
     location: gEvent.location || '',
     description: rawDescription,
@@ -974,10 +1046,26 @@ export class GoogleCalendarProvider {
       return { gone: false, items, deletedIds, cancelledExceptions, nextSyncToken };
     };
 
+    const existingLocal = await this.storage.getAllEvents();
+    const existingLocalMap = new Map(
+      existingLocal.filter((e) => e && e.id).map((e) => [e.id, e])
+    );
+
+    const preserveManualMembers = (incomingList) =>
+      incomingList.map((ev) => {
+        if (!ev || ev.hasExplicitGoogleMembers) return ev;
+        const prev = existingLocalMap.get(ev.id);
+        if (prev && prev.manualMembers && Array.isArray(prev.memberIds) && prev.memberIds.length > 0) {
+          return { ...ev, memberIds: [...prev.memberIds], manualMembers: true };
+        }
+        return ev;
+      });
+
     if (effectiveSyncToken) {
       const inc = await fetchPages(effectiveSyncToken);
       if (!inc.gone) {
-        const toPut = [...inc.items, ...inc.cancelledExceptions];
+        const protectedItems = preserveManualMembers(inc.items);
+        const toPut = [...protectedItems, ...inc.cancelledExceptions];
         if (toPut.length > 0) await this.storage.putEvents(toPut);
         for (const delId of inc.deletedIds) {
           await this.storage.deleteEventRecord(delId);
@@ -987,7 +1075,7 @@ export class GoogleCalendarProvider {
         }
         await this.storage.setMeta('lastSyncedCalendarId', this._calendarId);
         return {
-          events: inc.items,
+          events: protectedItems,
           deletedIds: inc.deletedIds,
           syncToken: inc.nextSyncToken,
           fullSync: false,
@@ -999,7 +1087,6 @@ export class GoogleCalendarProvider {
 
     const full = await fetchPages(null);
     // Preserve any local unsynced optimistic events that still have a pending outbox op for THIS calendar
-    const existingLocal = await this.storage.getAllEvents();
     const outboxOps = await this.storage.getOutbox();
     const activePendingIds = new Set(
       outboxOps
@@ -1014,7 +1101,8 @@ export class GoogleCalendarProvider {
         e.syncStatus !== 'synced' &&
         (activePendingIds.size === 0 ? !switchedCalendar : activePendingIds.has(e.id))
     );
-    const merged = [...full.items, ...full.cancelledExceptions];
+    const protectedFullItems = preserveManualMembers(full.items);
+    const merged = [...protectedFullItems, ...full.cancelledExceptions];
     const serverIds = new Set(merged.map((e) => e.id));
     for (const p of pendingLocal) {
       if (!serverIds.has(p.id)) {
@@ -1122,11 +1210,46 @@ export class GoogleCalendarProvider {
       throw err;
     }
 
-    const updated = fromGoogleEvent(await res.json(), { members: this._members });
+    const updated = {
+      ...fromGoogleEvent(await res.json(), { members: this._members }),
+      manualMembers: true,
+    };
     if (targetCal === this._calendarId) {
       await this.storage.putEvent(updated);
     }
     return updated;
+  }
+
+  /**
+   * Apply keyword-based member auto-assignment to existing already-synced Google events
+   * stored in IndexedDB that are still on the default All-members assignment and have NOT
+   * been manually edited by the user.
+   *
+   * @returns {Promise<{ updatedCount: number }>}
+   */
+  async reclassifyExistingEvents() {
+    const existing = await this.storage.getAllEvents();
+    const toUpdate = [];
+    for (const ev of existing) {
+      if (!ev || ev.status === 'cancelled' || ev.manualMembers || ev.hasExplicitGoogleMembers) {
+        continue;
+      }
+      const ids = Array.isArray(ev.memberIds) ? ev.memberIds : [];
+      const isDefaultAll = ids.length === 0 || ids.length >= ALL_MEMBERS.length;
+      if (!isDefaultAll) continue;
+
+      const detected = detectMembersByKeywords(ev.title, ev.description);
+      if (detected && detected.length > 0 && detected.length < ALL_MEMBERS.length) {
+        toUpdate.push({
+          ...ev,
+          memberIds: detected,
+        });
+      }
+    }
+    if (toUpdate.length > 0) {
+      await this.storage.putEvents(toUpdate);
+    }
+    return { updatedCount: toUpdate.length };
   }
 
   async deleteEvent(id, etag, calendarIdOverride) {
