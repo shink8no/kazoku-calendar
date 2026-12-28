@@ -10,9 +10,9 @@
  *   calendar-switch isolation, recurring exception tombstones, and sign-out privacy wipe.
  */
 
-import * as defaultStorage from '../storage.js?v=12';
-import { addDays, formatDateKey } from '../dateUtils.js?v=12';
-import { CATEGORIES, DEFAULT_MEMBERS } from './demoSeedData.js?v=12';
+import * as defaultStorage from '../storage.js?v=13';
+import { addDays, formatDateKey } from '../dateUtils.js?v=13';
+import { CATEGORIES, DEFAULT_MEMBERS } from './demoSeedData.js?v=13';
 
 export const GOOGLE_CALENDAR_API_BASE = 'https://www.googleapis.com/calendar/v3';
 export const GOOGLE_OAUTH_SCOPES =
@@ -349,6 +349,7 @@ function parseExdatesFromRecurrence(recurrence) {
  */
 export function fromGoogleEvent(gEvent, options = {}) {
   const shared = gEvent?.extendedProperties?.shared || {};
+  const priv = gEvent?.extendedProperties?.private || {};
   const isAllDay = Boolean(gEvent?.start?.date && !gEvent?.start?.dateTime);
   const start = isAllDay ? gEvent.start.date : (gEvent?.start?.dateTime || '');
   let end;
@@ -381,7 +382,8 @@ export function fromGoogleEvent(gEvent, options = {}) {
       ? options.members
       : DEFAULT_MEMBERS;
 
-  let memberIds = parseExplicitMembersProp(shared.members);
+  let memberIds =
+    parseExplicitMembersProp(shared.members) || parseExplicitMembersProp(priv.members);
   let title = rawSummary || '(無題)';
 
   if (!memberIds) {
@@ -1073,11 +1075,30 @@ export class GoogleCalendarProvider {
       headers['If-Match'] = etag;
     }
 
-    const res = await this._apiFetch(`/calendars/${calId}/events/${evId}`, {
+    let res = await this._apiFetch(`/calendars/${calId}/events/${evId}`, {
       method: 'PATCH',
       headers,
       body: JSON.stringify(payload),
     });
+
+    // External-organizer invited events (e.g. Google Appointment Schedule) reject full PATCH with 403.
+    // Retry a safe attendee-allowed PATCH (colorId + extendedProperties.private) so member tagging still syncs!
+    if (res.status === 403 && payload.extendedProperties?.shared) {
+      const privatePayload = {
+        ...(payload.colorId ? { colorId: payload.colorId } : {}),
+        extendedProperties: {
+          private: payload.extendedProperties.shared,
+        },
+      };
+      const fallbackRes = await this._apiFetch(`/calendars/${calId}/events/${evId}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify(privatePayload),
+      });
+      if (fallbackRes.ok || fallbackRes.status === 412) {
+        res = fallbackRes;
+      }
+    }
 
     if (res.status === 412) {
       let latest = null;
@@ -1178,7 +1199,8 @@ export class GoogleCalendarProvider {
         flushed += 1;
       } catch (err) {
         const status = err?.status;
-        const isPermanent = status === 400 || status === 404 || status === 410 || status === 412;
+        const isPermanent =
+          status === 400 || status === 403 || status === 404 || status === 410 || status === 412;
         if (isPermanent) {
           await this.storage.removeOutbox(op.opId);
           // Clean up stale optimistic pending_* record so it cannot become an immortal ghost in STORE_EVENTS
@@ -1187,7 +1209,11 @@ export class GoogleCalendarProvider {
               await this.storage.deleteEventRecord(op.tempId);
             } else if ((status === 404 || status === 410) && op.eventId) {
               await this.storage.deleteEventRecord(op.eventId);
-            } else if (op.type === 'update' && (status === 400 || status === 412) && op.eventId) {
+            } else if (
+              op.type === 'update' &&
+              (status === 400 || status === 403 || status === 412) &&
+              op.eventId
+            ) {
               let reconciled = Boolean(err instanceof ConflictError && err.latestEvent);
               if (!reconciled && targetCal === this._calendarId) {
                 try {

@@ -3,36 +3,36 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=12';
-import { icon } from './ui/icons.js?v=12';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=13';
+import { icon } from './ui/icons.js?v=13';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
   formatJapaneseMonth,
   formatJapaneseDayHeader,
-} from './dateUtils.js?v=12';
-import { expandRecurringEvents } from './recurrence.js?v=12';
-import * as storage from './storage.js?v=12';
+} from './dateUtils.js?v=13';
+import { expandRecurringEvents } from './recurrence.js?v=13';
+import * as storage from './storage.js?v=13';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=12';
+} from './providers/demoSeedData.js?v=13';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=12';
+} from './providers/localDemoProvider.js?v=13';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=12';
-import { renderMonthView } from './ui/monthView.js?v=12';
-import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=12';
-import { renderFamilyView } from './ui/familyView.js?v=12';
-import { openEventSheet } from './ui/eventSheet.js?v=12';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=12';
+} from './providers/googleCalendarProvider.js?v=13';
+import { renderMonthView } from './ui/monthView.js?v=13';
+import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=13';
+import { renderFamilyView } from './ui/familyView.js?v=13';
+import { openEventSheet } from './ui/eventSheet.js?v=13';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=13';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
