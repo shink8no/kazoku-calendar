@@ -4,8 +4,8 @@ import {
   resolveThemedStyle,
   activateDialogFocusTrap,
   renderSafeTextWithLinks,
-} from './dom.js?v=18';
-import { icon, categoryIcon } from './icons.js?v=18';
+} from './dom.js?v=19';
+import { icon, categoryIcon } from './icons.js?v=19';
 import {
   addDays,
   extractJstDateKey,
@@ -15,8 +15,8 @@ import {
   getDayOfWeek,
   formatJapaneseMonth,
   getTodayJstKey,
-} from '../dateUtils.js?v=18';
-import { getHolidayName, isHoliday } from '../holidays.js?v=18';
+} from '../dateUtils.js?v=19';
+import { getHolidayName, isHoliday } from '../holidays.js?v=19';
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 const WEEKDAYS_SUN = ['日', '月', '火', '水', '木', '金', '土'];

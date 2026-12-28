@@ -692,10 +692,30 @@ a:focus-visible {
   opacity: 0.45;
 }
 
+.day-cell.is-today {
+  background: rgba(79, 70, 229, 0.08);
+  box-shadow: inset 0 3px 0 var(--today-bg), inset 0 0 0 1px rgba(79, 70, 229, 0.28);
+}
+
+[data-theme="dark"] .day-cell.is-today {
+  background: rgba(129, 140, 248, 0.16);
+  box-shadow: inset 0 3px 0 var(--today-bg), inset 0 0 0 1px rgba(129, 140, 248, 0.36);
+}
+
 .day-cell.is-selected {
   background: var(--selected-cell-bg);
   box-shadow: inset 0 0 0 2px var(--selected-ring);
   z-index: 1;
+}
+
+.day-cell.is-today.is-selected {
+  background: rgba(79, 70, 229, 0.13);
+  box-shadow: inset 0 3px 0 var(--today-bg), inset 0 0 0 2px var(--selected-ring);
+}
+
+[data-theme="dark"] .day-cell.is-today.is-selected {
+  background: rgba(129, 140, 248, 0.22);
+  box-shadow: inset 0 3px 0 var(--today-bg), inset 0 0 0 2px var(--selected-ring);
 }
 
 .day-num-row {
@@ -728,9 +748,13 @@ a:focus-visible {
 .day-cell.is-holiday .day-num { color: var(--holiday); }
 
 .day-cell.is-today .day-num {
+  width: 21px;
+  height: 21px;
   background: var(--today-bg);
   color: var(--today-text);
+  font-size: 12px;
   font-weight: 800;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.4);
 }
 
 .day-holiday-label {
@@ -1352,9 +1376,23 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.timeline-day-head.is-today {
+  background: rgba(79, 70, 229, 0.09);
+  box-shadow: inset 0 -2.5px 0 var(--today-bg);
+}
+
+[data-theme="dark"] .timeline-day-head.is-today {
+  background: rgba(129, 140, 248, 0.16);
+}
+
+.timeline-day-head.is-today .timeline-day-dow {
+  color: var(--today-bg);
+}
+
 .timeline-day-head.is-today .timeline-day-num {
   background: var(--today-bg);
   color: var(--today-text);
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.35);
 }
 
 /* All-Day Pinned Lane */
@@ -2117,7 +2155,13 @@ a:focus-visible {
 }
 
 .mini-cal-day.is-today {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: rgba(79, 70, 229, 0.1);
+  box-shadow: inset 0 0 0 2px var(--today-bg);
+  font-weight: 800;
+}
+
+[data-theme="dark"] .mini-cal-day.is-today {
+  background: rgba(129, 140, 248, 0.18);
 }
 
 .mini-cal-day.is-selected,
