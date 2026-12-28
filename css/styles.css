@@ -64,7 +64,7 @@
   --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.12);
   --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.22);
   --sidebar-w: 204px;
-  --hour-height: 54px;
+  --hour-height: 38px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Segoe UI", sans-serif;
 }
 
@@ -1237,10 +1237,10 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 3px 8px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  gap: 8px;
+  gap: 6px;
 }
 
 .segmented-control {
@@ -1264,6 +1264,16 @@ a:focus-visible {
   gap: 5px;
 }
 
+.timeline-toolbar .segmented-control {
+  padding: 2px;
+}
+
+.timeline-toolbar .segmented-btn {
+  min-height: 24px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
 .segmented-btn.is-active {
   background: var(--surface);
   color: var(--text);
@@ -1271,8 +1281,11 @@ a:focus-visible {
 }
 
 .timeline-hint {
-  font-size: 12px;
+  font-size: 10.5px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .timeline-wrapper {
@@ -1291,13 +1304,13 @@ a:focus-visible {
 
 .timeline-day-headers {
   display: grid;
-  grid-template-columns: 46px repeat(var(--day-cols, 3), minmax(0, 1fr));
+  grid-template-columns: 40px repeat(var(--day-cols, 3), minmax(0, 1fr));
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .timeline-corner {
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -1306,13 +1319,15 @@ a:focus-visible {
 }
 
 .timeline-day-head {
-  padding: 6px 4px;
+  padding: 3px 2px;
+  min-height: 28px;
   text-align: center;
   border-right: 1px solid var(--border);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
 }
 
 .timeline-day-head:last-child { border-right: none; }
@@ -1321,19 +1336,19 @@ a:focus-visible {
 .timeline-day-head.is-holiday { color: var(--holiday); }
 
 .timeline-day-dow {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 700;
 }
 
 .timeline-day-num {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1345,39 +1360,39 @@ a:focus-visible {
 /* All-Day Pinned Lane */
 .timeline-allday-row {
   display: grid;
-  grid-template-columns: 46px repeat(var(--day-cols, 3), minmax(0, 1fr));
+  grid-template-columns: 40px repeat(var(--day-cols, 3), minmax(0, 1fr));
   border-bottom: 1px solid var(--border-strong);
   background: var(--surface-subtle);
 }
 
 .timeline-allday-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   border-right: 1px solid var(--border);
-  padding: 4px 2px;
+  padding: 2px;
 }
 
 .timeline-allday-cell {
-  padding: 4px 3px;
+  padding: 2px 3px;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-height: 28px;
-  max-height: 76px;
+  gap: 2px;
+  min-height: 20px;
+  max-height: 54px;
   overflow-y: auto;
 }
 
 .timeline-allday-cell:last-child { border-right: none; }
 
 .timeline-allday-pill {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 2px 5px;
+  padding: 1.5px 4px;
   border-radius: 4px;
   background: var(--ev-solid-bg, var(--everyone));
   color: var(--ev-solid-text, #FFFFFF);
@@ -1390,7 +1405,7 @@ a:focus-visible {
 /* Hourly Grid */
 .timeline-body {
   display: grid;
-  grid-template-columns: 46px repeat(var(--day-cols, 3), minmax(0, 1fr));
+  grid-template-columns: 40px repeat(var(--day-cols, 3), minmax(0, 1fr));
   position: relative;
 }
 
@@ -1400,11 +1415,11 @@ a:focus-visible {
 
 .timeline-hour-label {
   height: var(--hour-height);
-  font-size: 11px;
+  font-size: 10px;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   text-align: right;
-  padding: 2px 6px 0 0;
+  padding: 1px 4px 0 0;
   border-bottom: 1px solid transparent;
 }
 
@@ -1429,15 +1444,15 @@ a:focus-visible {
 
 .timeline-event-block {
   position: absolute;
-  left: 3px;
-  right: 3px;
-  border-radius: 6px;
-  padding: 3px 5px;
+  left: 2px;
+  right: 2px;
+  border-radius: 5px;
+  padding: 1.5px 4px;
   background: var(--ev-soft, var(--everyone-soft));
   color: var(--ev-text, var(--everyone-text));
   border-left: 3px solid var(--ev-color, var(--everyone));
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 10.5px;
+  line-height: 1.2;
   overflow: hidden;
   text-align: left;
   box-shadow: var(--shadow-sm);

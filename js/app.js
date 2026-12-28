@@ -3,36 +3,40 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=14';
-import { icon } from './ui/icons.js?v=14';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=15';
+import { icon } from './ui/icons.js?v=15';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
   formatJapaneseMonth,
   formatJapaneseDayHeader,
-} from './dateUtils.js?v=14';
-import { expandRecurringEvents } from './recurrence.js?v=14';
-import * as storage from './storage.js?v=14';
+} from './dateUtils.js?v=15';
+import { expandRecurringEvents } from './recurrence.js?v=15';
+import * as storage from './storage.js?v=15';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=14';
+} from './providers/demoSeedData.js?v=15';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=14';
+} from './providers/localDemoProvider.js?v=15';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=14';
-import { renderMonthView } from './ui/monthView.js?v=14';
-import { renderTimelineView, getCurrentJstMinutes } from './ui/timelineView.js?v=14';
-import { renderFamilyView } from './ui/familyView.js?v=14';
-import { openEventSheet } from './ui/eventSheet.js?v=14';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=14';
+} from './providers/googleCalendarProvider.js?v=15';
+import { renderMonthView } from './ui/monthView.js?v=15';
+import {
+  renderTimelineView,
+  getCurrentJstMinutes,
+  HOUR_HEIGHT as TIMELINE_HOUR_HEIGHT,
+} from './ui/timelineView.js?v=15';
+import { renderFamilyView } from './ui/familyView.js?v=15';
+import { openEventSheet } from './ui/eventSheet.js?v=15';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=15';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -1308,7 +1312,10 @@ function refreshClockAndToday() {
   if (state.view === 'timeline') {
     const nowEl = dom.viewContainer.querySelector('[data-now-line="true"]');
     if (nowEl) {
-      const topPx = Math.min(24 * 54 - 2, (getCurrentJstMinutes() / 60) * 54);
+      const topPx = Math.min(
+        24 * TIMELINE_HOUR_HEIGHT - 2,
+        (getCurrentJstMinutes() / 60) * TIMELINE_HOUR_HEIGHT
+      );
       nowEl.style.top = `${topPx}px`;
     }
   }

@@ -1,5 +1,5 @@
-import { el, clear, resolveThemedStyle } from './dom.js?v=14';
-import { icon } from './icons.js?v=14';
+import { el, clear, resolveThemedStyle } from './dom.js?v=15';
+import { icon } from './icons.js?v=15';
 import {
   addDays,
   getDayOfWeek,
@@ -7,12 +7,12 @@ import {
   getEventDateRange,
   eventOccursOnDate,
   getTimedEventMinutesOnDate,
-} from '../dateUtils.js?v=14';
-import { getHolidayName } from '../holidays.js?v=14';
-import { detectConflicts } from '../conflicts.js?v=14';
+} from '../dateUtils.js?v=15';
+import { getHolidayName } from '../holidays.js?v=15';
+import { detectConflicts } from '../conflicts.js?v=15';
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
-const HOUR_HEIGHT = 54; // matches --hour-height in styles.css
+export const HOUR_HEIGHT = 38; // matches --hour-height in styles.css
 const DAY_TOTAL_HEIGHT = 24 * HOUR_HEIGHT;
 
 function resolveEventStyle(event, members, everyoneStyle) {
@@ -317,7 +317,7 @@ export function renderTimelineView(container, ctx) {
       const st = resolveEventStyle(ev, members, everyoneStyle);
       const hasConflict = conflicts.has(ev.id);
       const rawTop = (startMin / 60) * HOUR_HEIGHT;
-      const heightPx = Math.max(24, ((endMin - startMin) / 60) * HOUR_HEIGHT - 2);
+      const heightPx = Math.max(19, ((endMin - startMin) / 60) * HOUR_HEIGHT - 2);
       const topPx = Math.min(rawTop, Math.max(0, DAY_TOTAL_HEIGHT - heightPx));
 
       // In narrow 7-day mode, cap visual splitting to cascading overlap so blocks stay tappable
@@ -386,11 +386,11 @@ export function renderTimelineView(container, ctx) {
   container.appendChild(toolbar);
   container.appendChild(wrapper);
 
-  // Scroll to ~07:00 on entering Timeline View (accounting for toolbar height)
+  // Scroll to ~07:45 on entering Timeline View so 08:00–20:00+ fits cleanly at a glance
   if (shouldScrollToMorning) {
     requestAnimationFrame(() => {
       const toolbarH = toolbar.offsetHeight || 0;
-      container.scrollTop = Math.max(0, toolbarH + 7 * HOUR_HEIGHT - 12);
+      container.scrollTop = Math.max(0, toolbarH + 7.75 * HOUR_HEIGHT);
     });
   }
 }
