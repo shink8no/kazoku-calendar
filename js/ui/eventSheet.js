@@ -4,8 +4,8 @@ import {
   resolveThemedStyle,
   activateDialogFocusTrap,
   renderSafeTextWithLinks,
-} from './dom.js?v=20';
-import { icon, categoryIcon } from './icons.js?v=20';
+} from './dom.js?v=21';
+import { icon, categoryIcon } from './icons.js?v=21';
 import {
   addDays,
   extractJstDateKey,
@@ -15,8 +15,8 @@ import {
   getDayOfWeek,
   formatJapaneseMonth,
   getTodayJstKey,
-} from '../dateUtils.js?v=20';
-import { getHolidayName, isHoliday } from '../holidays.js?v=20';
+} from '../dateUtils.js?v=21';
+import { getHolidayName, isHoliday } from '../holidays.js?v=21';
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 const WEEKDAYS_SUN = ['日', '月', '火', '水', '木', '金', '土'];
@@ -1147,28 +1147,48 @@ export function openEventSheet(sheetRoot, opts) {
           })
         ),
         (() => {
-          const memoPreview = el('div', { className: 'memo-preview-box' });
-          const updateMemoPreview = (val) => {
-            const trimmed = String(val || '').trim();
-            if (!trimmed) {
-              memoPreview.hidden = true;
-              clear(memoPreview);
-              return;
-            }
-            memoPreview.hidden = false;
-            renderSafeTextWithLinks(memoPreview, trimmed);
-          };
+          // Single-box memo: show clean readable preview when memo exists, toggle to editor on tap (zero duplication!)
+          const hasMemoText = String(state.description || '').trim().length > 0;
+          if (state.memoEditing === undefined) {
+            state.memoEditing = !hasMemoText;
+          }
+
+          const labelRow = el(
+            'div',
+            { className: 'memo-label-row' },
+            el('span', { className: 'form-label' }, 'メモ'),
+            hasMemoText || state.memoEditing
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'memo-mode-btn',
+                    onClick: () => {
+                      state.memoEditing = !state.memoEditing;
+                      renderContent();
+                    },
+                  },
+                  state.memoEditing ? '表示に戻る' : '編集'
+                )
+              : null
+          );
+
+          if (!state.memoEditing && hasMemoText) {
+            const memoPreview = el('div', { className: 'memo-preview-box' });
+            renderSafeTextWithLinks(memoPreview, state.description);
+            return el('div', { className: 'form-field' }, labelRow, memoPreview);
+          }
 
           const autoSizeTextarea = (ta) => {
             if (!ta) return;
             ta.style.height = 'auto';
-            const nextH = Math.min(340, Math.max(120, ta.scrollHeight + 4));
+            const nextH = Math.min(360, Math.max(140, ta.scrollHeight + 4));
             ta.style.height = `${nextH}px`;
           };
 
           const memoTextarea = el('textarea', {
             className: 'form-textarea memo-textarea',
-            placeholder: '持ち物や送迎のメモなど',
+            placeholder: '持ち物や送迎のメモなど（URLは表示時に自動でリンク化）',
             value: state.description,
             onFocus: (e) => {
               autoSizeTextarea(e.target);
@@ -1176,20 +1196,12 @@ export function openEventSheet(sheetRoot, opts) {
             onInput: (e) => {
               state.description = e.target.value;
               autoSizeTextarea(e.target);
-              updateMemoPreview(state.description);
             },
           });
 
-          updateMemoPreview(state.description);
           requestAnimationFrame(() => autoSizeTextarea(memoTextarea));
 
-          return el(
-            'div',
-            { className: 'form-field' },
-            el('span', { className: 'form-label' }, 'メモ（タップで拡大・URLは自動でリンク化）'),
-            memoPreview,
-            memoTextarea
-          );
+          return el('div', { className: 'form-field' }, labelRow, memoTextarea);
         })(),
         el(
           'label',

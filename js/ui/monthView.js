@@ -3,8 +3,8 @@ import {
   clear,
   cleanHtmlDescriptionToPlainText,
   resolveThemedStyle,
-} from './dom.js?v=20';
-import { icon } from './icons.js?v=20';
+} from './dom.js?v=21';
+import { icon } from './icons.js?v=21';
 import {
   getMonthGrid,
   getDayOfWeek,
@@ -12,10 +12,10 @@ import {
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=20';
-import { getHolidayName } from '../holidays.js?v=20';
-import { detectConflicts } from '../conflicts.js?v=20';
-import { formatRruleLabel } from '../recurrence.js?v=20';
+} from '../dateUtils.js?v=21';
+import { getHolidayName } from '../holidays.js?v=21';
+import { detectConflicts } from '../conflicts.js?v=21';
+import { formatRruleLabel } from '../recurrence.js?v=21';
 
 const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

@@ -1096,16 +1096,38 @@ a:focus-visible {
   flex: 1;
 }
 
+.memo-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.memo-mode-btn {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 9px;
+  min-height: 26px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.memo-mode-btn:hover {
+  background: var(--surface-subtle);
+}
+
 .memo-preview-box {
   background: var(--surface-subtle);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font-size: 13.5px;
-  line-height: 1.55;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--text);
   word-break: break-word;
-  max-height: 280px;
+  max-height: 360px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1115,9 +1137,9 @@ a:focus-visible {
 }
 
 .memo-textarea {
-  min-height: 120px;
-  max-height: 340px;
-  line-height: 1.55;
+  min-height: 140px;
+  max-height: 360px;
+  line-height: 1.6;
   resize: vertical;
 }
 
