@@ -3,40 +3,41 @@
  * Pure Vanilla ES Modules, zero dependencies, zero innerHTML.
  */
 
-import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=15';
-import { icon } from './ui/icons.js?v=15';
+import { el, clear, resolveThemedStyle, sliceCodePoints } from './ui/dom.js?v=16';
+import { icon } from './ui/icons.js?v=16';
 import {
   getTodayJstKey,
   getMonthGrid,
   addDays,
-  formatJapaneseMonth,
-  formatJapaneseDayHeader,
-} from './dateUtils.js?v=15';
-import { expandRecurringEvents } from './recurrence.js?v=15';
-import * as storage from './storage.js?v=15';
+  formatShortEnMonth,
+  formatShortEnDayHeader,
+  formatShortEnRange,
+} from './dateUtils.js?v=16';
+import { expandRecurringEvents } from './recurrence.js?v=16';
+import * as storage from './storage.js?v=16';
 import {
   DEFAULT_MEMBERS,
   EVERYONE_STYLE,
   CATEGORIES,
-} from './providers/demoSeedData.js?v=15';
+} from './providers/demoSeedData.js?v=16';
 import {
   LocalDemoProvider,
   validateAndSanitizeEvent,
-} from './providers/localDemoProvider.js?v=15';
+} from './providers/localDemoProvider.js?v=16';
 import {
   GoogleCalendarProvider,
   ConflictError,
   AuthExpiredError,
-} from './providers/googleCalendarProvider.js?v=15';
-import { renderMonthView } from './ui/monthView.js?v=15';
+} from './providers/googleCalendarProvider.js?v=16';
+import { renderMonthView } from './ui/monthView.js?v=16';
 import {
   renderTimelineView,
   getCurrentJstMinutes,
   HOUR_HEIGHT as TIMELINE_HOUR_HEIGHT,
-} from './ui/timelineView.js?v=15';
-import { renderFamilyView } from './ui/familyView.js?v=15';
-import { openEventSheet } from './ui/eventSheet.js?v=15';
-import { openSettingsSheet } from './ui/settingsSheet.js?v=15';
+} from './ui/timelineView.js?v=16';
+import { renderFamilyView } from './ui/familyView.js?v=16';
+import { openEventSheet } from './ui/eventSheet.js?v=16';
+import { openSettingsSheet } from './ui/settingsSheet.js?v=16';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -313,59 +314,34 @@ function renderStatusBanner() {
 function renderHeaderChrome() {
   const currentYearStr = state.todayKey.slice(0, 4);
   if (state.view === 'month') {
-    dom.periodTitle.textContent = formatJapaneseMonth(state.viewYear, state.viewMonth);
+    dom.periodTitle.textContent = formatShortEnMonth(state.viewYear, state.viewMonth);
   } else if (state.view === 'timeline') {
     const endKey = addDays(state.selectedDateKey, state.timelineDays - 1);
-    const sY = state.selectedDateKey.slice(0, 4);
-    const eY = endKey.slice(0, 4);
-    const sM = Number(state.selectedDateKey.slice(5, 7));
-    const sD = Number(state.selectedDateKey.slice(8, 10));
-    const eM = Number(endKey.slice(5, 7));
-    const eD = Number(endKey.slice(8, 10));
-    if (sY !== eY) {
-      dom.periodTitle.textContent = `${sY.slice(2)}/${sM}/${sD}〜${eY.slice(2)}/${eM}/${eD}`;
-    } else if (sY !== currentYearStr) {
-      dom.periodTitle.textContent =
-        sM === eM ? `${sY}/${sM}/${sD}〜${eD}` : `${sY}/${sM}/${sD}〜${eM}/${eD}`;
-    } else {
-      dom.periodTitle.textContent =
-        sM === eM ? `${sM}月${sD}日〜${eD}日` : `${sM}月${sD}日〜${eM}月${eD}日`;
-    }
+    dom.periodTitle.textContent = formatShortEnRange(state.selectedDateKey, endKey, currentYearStr);
   } else {
-    const yStr = state.selectedDateKey.slice(0, 4);
-    const dayHeader = formatJapaneseDayHeader(state.selectedDateKey)
-      .replace('（', '(')
-      .replace('）', ')');
-    if (yStr !== currentYearStr) {
-      const mNum = Number(state.selectedDateKey.slice(5, 7));
-      const dNum = Number(state.selectedDateKey.slice(8, 10));
-      const dowPart = dayHeader.slice(dayHeader.indexOf('('));
-      dom.periodTitle.textContent = `${yStr}/${mNum}/${dNum}${dowPart}`;
-    } else {
-      dom.periodTitle.textContent = dayHeader;
-    }
+    dom.periodTitle.textContent = formatShortEnDayHeader(state.selectedDateKey, currentYearStr);
   }
 
   if (state.mode === 'demo') {
-    dom.headerModePill.textContent = 'デモ';
+    dom.headerModePill.textContent = 'Demo';
     dom.headerModePill.className = 'mode-pill is-demo';
-    dom.sidebarModeBadge.textContent = 'デモ (ローカル)';
+    dom.sidebarModeBadge.textContent = 'Demo (Local)';
   } else if (state.google.authState === 'connected') {
-    dom.headerModePill.textContent = '連携';
+    dom.headerModePill.textContent = 'Live';
     dom.headerModePill.className = 'mode-pill is-google';
-    dom.sidebarModeBadge.textContent = 'Googleカレンダー連携中';
+    dom.sidebarModeBadge.textContent = 'Google Connected';
   } else if (state.google.authState === 'expired') {
-    dom.headerModePill.textContent = '要再接続';
+    dom.headerModePill.textContent = 'Reconnect';
     dom.headerModePill.className = 'mode-pill is-expired';
-    dom.sidebarModeBadge.textContent = 'Google (期限切れ)';
+    dom.sidebarModeBadge.textContent = 'Google (Expired)';
   } else if (state.google.authState === 'error') {
-    dom.headerModePill.textContent = 'エラー';
+    dom.headerModePill.textContent = 'Error';
     dom.headerModePill.className = 'mode-pill is-expired';
-    dom.sidebarModeBadge.textContent = 'Google (エラー)';
+    dom.sidebarModeBadge.textContent = 'Google (Error)';
   } else {
-    dom.headerModePill.textContent = '未接続';
+    dom.headerModePill.textContent = 'Connect';
     dom.headerModePill.className = 'mode-pill';
-    dom.sidebarModeBadge.textContent = 'Google (未接続)';
+    dom.sidebarModeBadge.textContent = 'Google (Offline)';
   }
 
   // Hide mobile Sync button in Demo mode to keep top header uncluttered
@@ -377,7 +353,7 @@ function renderHeaderChrome() {
     dom.sidebarSyncBtn.disabled = state.isSyncing;
   }
   if (dom.sidebarSyncLabel) {
-    dom.sidebarSyncLabel.textContent = state.isSyncing ? '同期中…' : '同期';
+    dom.sidebarSyncLabel.textContent = state.isSyncing ? 'Syncing…' : 'Sync';
   }
 
   document.querySelectorAll('[data-view]').forEach((btn) => {
@@ -420,8 +396,8 @@ function renderMemberFilterPills() {
           },
         },
         el('span', { className: 'filter-pill-dot' }),
-        EVERYONE_STYLE.name,
-        el('span', { className: 'filter-pill-count' }, `${allExpanded.length}件`)
+        'All',
+        el('span', { className: 'filter-pill-count' }, `${allExpanded.length}`)
       )
     );
 

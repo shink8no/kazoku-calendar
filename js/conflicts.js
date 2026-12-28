@@ -9,7 +9,7 @@ import {
   extractJstDateKey,
   getEventDateRange,
   getTimedEventMinutesOnDate,
-} from './dateUtils.js?v=15';
+} from './dateUtils.js?v=16';
 
 function formatMinutes(min) {
   const clamped = Math.max(0, Math.min(1440, Math.round(min)));

@@ -2,7 +2,7 @@
  * Browser-runnable ES module unit test suite for Family Shared Calendar core modules.
  */
 
-import { getHolidayName, isHoliday } from '../js/holidays.js?v=15';
+import { getHolidayName, isHoliday } from '../js/holidays.js?v=16';
 import {
   formatDateKey,
   parseDateKey,
@@ -14,10 +14,10 @@ import {
   getEventDateRange,
   eventOccursOnDate,
   toRfc3339Jst,
-} from '../js/dateUtils.js?v=15';
-import { expandRecurringEvents, formatRruleLabel, parseRrule } from '../js/recurrence.js?v=15';
-import { detectConflicts, getPickupEvents } from '../js/conflicts.js?v=15';
-import { LocalDemoProvider, validateAndSanitizeEvent } from '../js/providers/localDemoProvider.js?v=15';
+} from '../js/dateUtils.js?v=16';
+import { expandRecurringEvents, formatRruleLabel, parseRrule } from '../js/recurrence.js?v=16';
+import { detectConflicts, getPickupEvents } from '../js/conflicts.js?v=16';
+import { LocalDemoProvider, validateAndSanitizeEvent } from '../js/providers/localDemoProvider.js?v=16';
 import {
   GoogleCalendarProvider,
   ConflictError,
@@ -25,9 +25,9 @@ import {
   toGoogleEvent,
   fromGoogleEvent,
   parseMemberTagsFromText,
-} from '../js/providers/googleCalendarProvider.js?v=15';
-import * as realStorage from '../js/storage.js?v=15';
-import { el, renderSafeTextWithLinks, resolveThemedStyle } from '../js/ui/dom.js?v=15';
+} from '../js/providers/googleCalendarProvider.js?v=16';
+import * as realStorage from '../js/storage.js?v=16';
+import { el, renderSafeTextWithLinks, resolveThemedStyle } from '../js/ui/dom.js?v=16';
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'Assertion failed');

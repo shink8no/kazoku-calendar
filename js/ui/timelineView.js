@@ -1,5 +1,5 @@
-import { el, clear, resolveThemedStyle } from './dom.js?v=15';
-import { icon } from './icons.js?v=15';
+import { el, clear, resolveThemedStyle } from './dom.js?v=16';
+import { icon } from './icons.js?v=16';
 import {
   addDays,
   getDayOfWeek,
@@ -7,11 +7,11 @@ import {
   getEventDateRange,
   eventOccursOnDate,
   getTimedEventMinutesOnDate,
-} from '../dateUtils.js?v=15';
-import { getHolidayName } from '../holidays.js?v=15';
-import { detectConflicts } from '../conflicts.js?v=15';
+} from '../dateUtils.js?v=16';
+import { getHolidayName } from '../holidays.js?v=16';
+import { detectConflicts } from '../conflicts.js?v=16';
 
-const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
+const WEEKDAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const HOUR_HEIGHT = 38; // matches --hour-height in styles.css
 const DAY_TOTAL_HEIGHT = 24 * HOUR_HEIGHT;
 
@@ -142,7 +142,7 @@ export function renderTimelineView(container, ctx) {
           'aria-pressed': dayCount === 3 ? 'true' : 'false',
           onClick: () => onChangeDayCount(3),
         },
-        '3日間'
+        '3D'
       ),
       el(
         'button',
@@ -152,10 +152,10 @@ export function renderTimelineView(container, ctx) {
           'aria-pressed': dayCount === 7 ? 'true' : 'false',
           onClick: () => onChangeDayCount(7),
         },
-        '7日間'
+        '7D'
       )
     ),
-    el('span', { className: 'timeline-hint' }, '空き枠タップで予定追加')
+    el('span', { className: 'timeline-hint' }, 'Tap slot to add')
   );
 
   // Swipe support (aborts on multi-touch / vertical scroll / touchcancel)
@@ -214,7 +214,7 @@ export function renderTimelineView(container, ctx) {
       return el(
         'div',
         { className: cls.join(' '), title: holiday || '' },
-        el('span', { className: 'timeline-day-dow' }, WEEKDAY_JA[dow]),
+        el('span', { className: 'timeline-day-dow' }, WEEKDAY_EN[dow]),
         el('span', { className: 'timeline-day-num' }, String(Number(dateKey.slice(8, 10))))
       );
     })
@@ -223,7 +223,7 @@ export function renderTimelineView(container, ctx) {
   const alldayRow = el(
     'div',
     { className: 'timeline-allday-row' },
-    el('div', { className: 'timeline-allday-label' }, '終日'),
+    el('div', { className: 'timeline-allday-label' }, 'All'),
     days.map((dateKey) => {
       const alldayEvents = events.filter((ev) => ev.allDay && eventOccursOnDate(ev, dateKey));
       return el(
@@ -298,7 +298,7 @@ export function renderTimelineView(container, ctx) {
         el(
           'div',
           { className: 'now-indicator', dataset: { nowLine: 'true' }, style: { top: `${topPx}px` } },
-          el('span', { className: 'now-indicator-badge' }, '今')
+          el('span', { className: 'now-indicator-badge' }, 'NOW')
         )
       );
     }

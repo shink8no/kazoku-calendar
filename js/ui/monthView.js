@@ -3,22 +3,22 @@ import {
   clear,
   renderSafeTextWithLinks,
   resolveThemedStyle,
-} from './dom.js?v=15';
-import { icon } from './icons.js?v=15';
+} from './dom.js?v=16';
+import { icon } from './icons.js?v=16';
 import {
   getMonthGrid,
   getDayOfWeek,
-  formatJapaneseDayHeader,
+  formatShortEnDayHeader,
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=15';
-import { getHolidayName } from '../holidays.js?v=15';
-import { detectConflicts } from '../conflicts.js?v=15';
-import { formatRruleLabel } from '../recurrence.js?v=15';
+} from '../dateUtils.js?v=16';
+import { getHolidayName } from '../holidays.js?v=16';
+import { detectConflicts } from '../conflicts.js?v=16';
+import { formatRruleLabel } from '../recurrence.js?v=16';
 
-const WEEKDAYS_SUN = ['日', '月', '火', '水', '木', '金', '土'];
-const WEEKDAYS_MON = ['月', '火', '水', '木', '金', '土', '日'];
+const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function resolveEventStyle(event, members, everyoneStyle) {
   const ids = Array.isArray(event.memberIds) ? event.memberIds : [];
@@ -364,15 +364,15 @@ export function renderMonthView(container, ctx) {
       el(
         'div',
         { className: 'agenda-date-block' },
-        el('h2', { className: titleClasses.join(' ') }, formatJapaneseDayHeader(selectedDateKey)),
+        el('h2', { className: titleClasses.join(' ') }, formatShortEnDayHeader(selectedDateKey)),
         selectedHoliday ? el('span', { className: 'agenda-holiday-badge' }, selectedHoliday) : null,
-        el('span', { className: 'agenda-count-chip' }, `${selectedEvents.length}件`),
+        el('span', { className: 'agenda-count-chip' }, `${selectedEvents.length}`),
         conflictPairCount > 0
           ? el(
               'span',
               { className: 'agenda-conflict-inline', role: 'alert' },
               icon('alert', { size: 11 }),
-              `重複${conflictPairCount}件`
+              `Overlap ${conflictPairCount}`
             )
           : null
       ),
@@ -384,7 +384,7 @@ export function renderMonthView(container, ctx) {
           onClick: () => onQuickAdd(selectedDateKey),
         },
         icon('plus', { size: 12 }),
-        '追加'
+        'Add'
       )
     )
   );
@@ -394,7 +394,7 @@ export function renderMonthView(container, ctx) {
 
   if (selectedEvents.length === 0) {
     agendaList.appendChild(
-      el('div', { className: 'empty-state' }, 'この日の予定はありません。「追加」から登録できます。')
+      el('div', { className: 'empty-state' }, 'No events — tap "+ Add" to create one.')
     );
   } else {
     for (const ev of selectedEvents) {
@@ -444,7 +444,7 @@ export function renderMonthView(container, ctx) {
         );
       }
       if (ev.syncStatus && ev.syncStatus !== 'synced') {
-        tags.push(el('span', { className: 'sync-pending-pill' }, '未同期'));
+        tags.push(el('span', { className: 'sync-pending-pill' }, 'Pending'));
       }
 
       // Line 2 (only rendered if location / repeat / memo / conflict detail exists)

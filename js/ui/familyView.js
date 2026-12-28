@@ -1,12 +1,12 @@
-import { el, clear, resolveThemedStyle } from './dom.js?v=15';
-import { icon } from './icons.js?v=15';
+import { el, clear, resolveThemedStyle } from './dom.js?v=16';
+import { icon } from './icons.js?v=16';
 import {
   getDayOfWeek,
-  formatJapaneseDayHeader,
+  formatShortEnDayHeader,
   formatTimeRange,
   getEventDateRange,
   eventOccursOnDate,
-} from '../dateUtils.js?v=15';
+} from '../dateUtils.js?v=16';
 
 function formatFamilyTimeLabel(event, targetDateKey) {
   const { startKey, endKey } = getEventDateRange(event);
@@ -26,8 +26,8 @@ function formatFamilyTimeLabel(event, targetDateKey) {
   }
   return base;
 }
-import { getHolidayName } from '../holidays.js?v=15';
-import { detectConflicts } from '../conflicts.js?v=15';
+import { getHolidayName } from '../holidays.js?v=16';
+import { detectConflicts } from '../conflicts.js?v=16';
 
 function sortEvents(events) {
   return [...events].sort((a, b) => {
@@ -133,7 +133,7 @@ export function renderFamilyView(container, ctx) {
       el(
         'div',
         { className: 'agenda-date-block' },
-        el('span', { className: labelClasses.join(' ') }, formatJapaneseDayHeader(selectedDateKey)),
+        el('span', { className: labelClasses.join(' ') }, formatShortEnDayHeader(selectedDateKey)),
         holiday ? el('span', { className: 'agenda-holiday-badge' }, holiday) : null
       ),
       el(
@@ -155,7 +155,7 @@ export function renderFamilyView(container, ctx) {
       'div',
       { className: 'family-everyone-title' },
       icon('users', { size: 14 }),
-      `${everyoneStyle.name}の予定（${everyoneEvents.length}件）`
+      `All (${everyoneEvents.length})`
     )
   );
 
@@ -164,7 +164,7 @@ export function renderFamilyView(container, ctx) {
       el(
         'div',
         { style: { fontSize: '12px', color: 'var(--everyone-text)', opacity: '0.85' } },
-        '家族全員の予定はありません'
+        'No shared events'
       )
     );
   } else {

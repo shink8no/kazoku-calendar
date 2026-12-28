@@ -149,6 +149,59 @@ export function formatJapaneseDayHeader(dateKey) {
   return `${month}月${day}日（${WEEKDAY_JA[dow]}）`;
 }
 
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/**
+ * Format compact English month header, e.g. 'Dec 2026'.
+ */
+export function formatShortEnMonth(year, month) {
+  const label = MONTHS_EN[(Number(month) || 1) - 1] || String(month);
+  return `${label} ${year}`;
+}
+
+/**
+ * Format compact English day header, e.g. 'Mon, Dec 28' (or "Mon, Jan 2 '27" when year differs).
+ */
+export function formatShortEnDayHeader(dateKey, currentYearStr = '') {
+  const m = DATE_KEY_RE.exec(dateKey);
+  if (!m) return dateKey;
+  const year = m[1];
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const dow = getDayOfWeek(dateKey);
+  const monLabel = MONTHS_EN[month - 1] || String(month);
+  const base = `${WEEKDAYS_EN[dow]}, ${monLabel} ${day}`;
+  if (currentYearStr && year !== currentYearStr) {
+    return `${base} '${year.slice(2)}`;
+  }
+  return base;
+}
+
+/**
+ * Format compact English date range for Timeline header, e.g. 'Dec 28–30' or 'Dec 30–Jan 1'.
+ */
+export function formatShortEnRange(startKey, endKey, currentYearStr = '') {
+  const sm = DATE_KEY_RE.exec(startKey);
+  const em = DATE_KEY_RE.exec(endKey);
+  if (!sm || !em) return `${startKey}–${endKey}`;
+  const sY = sm[1];
+  const eY = em[1];
+  const sMon = MONTHS_EN[Number(sm[2]) - 1];
+  const eMon = MONTHS_EN[Number(em[2]) - 1];
+  const sD = Number(sm[3]);
+  const eD = Number(em[3]);
+
+  if (sY !== eY) {
+    return `${sMon} ${sD}–${eMon} ${eD}`;
+  }
+  const rangeStr = sm[2] === em[2] ? `${sMon} ${sD}–${eD}` : `${sMon} ${sD}–${eMon} ${eD}`;
+  if (currentYearStr && sY !== currentYearStr) {
+    return `${rangeStr} '${sY.slice(2)}`;
+  }
+  return rangeStr;
+}
+
 /**
  * Extract JST 'HH:MM' from an RFC3339 datetime string.
  * @param {string} isoStr
